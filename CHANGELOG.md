@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- **CI job names no longer carry the Bun version.** The `test` job in `.github/workflows/ci.yml` now has the explicit name `test (${{ matrix.os }})`, so a Bun bump no longer renames the required checks. The required names are `test (ubuntu-latest)` and `test (windows-latest)`.
+## [2.2.1] - 2026-11-28
 
-- CI rebuilds both plugin bundles from source and fails when a committed bundle differs by one byte (`bun run check:bundle-content`, on Ubuntu and Windows). The bundles no longer embed `supports-color` from outside the repository, so debug stderr colours change only when `DEBUG` is set.
+### Changed
+
+- **The plugin bundles no longer embed `has-flag`.** The `llm-gemini` and `llm-openai` bundles are rebuilt without it. They also no longer embed `supports-color` from outside the repository, so debug stderr colours change only when `DEBUG` is set.
+
+- CI rebuilds both plugin bundles from source and fails when a committed bundle differs by one byte (`bun run check:bundle-content`, on Ubuntu and Windows).
+
+- **CI job names no longer carry the Bun version.** The `test` job in `.github/workflows/ci.yml` now has the explicit name `test (${{ matrix.os }})`, so a Bun bump no longer renames the required checks. The required names are `test (ubuntu-latest)` and `test (windows-latest)`.
 
 ## [2.2.0] - 2026-09-22
 
