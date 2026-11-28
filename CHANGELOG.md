@@ -249,6 +249,7 @@ fix is lock-only — no manifest change.
   ready.
 - Issue and pull-request templates.
 
-[Unreleased]: https://github.com/danielsimonjr/llm-providers-mcp/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/danielsimonjr/llm-providers-mcp/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/danielsimonjr/llm-providers-mcp/compare/v2.2.0...v2.2.1
 [2.0.0]: https://github.com/danielsimonjr/llm-providers-mcp/compare/v0.1.0...v2.0.0
 [0.1.0]: https://github.com/danielsimonjr/llm-providers-mcp/releases/tag/v0.1.0
