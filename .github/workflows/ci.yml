@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    name: test (${{ matrix.os }}, Bun ${{ matrix.bun-version }})
+    name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
