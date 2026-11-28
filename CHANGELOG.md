@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI rebuilds both plugin bundles from source and fails when a committed bundle differs by one byte (`bun run check:bundle-content`, on Ubuntu and Windows). The bundles no longer embed `supports-color` from outside the repository, so debug stderr colours change only when `DEBUG` is set.
+
 ## [2.2.0] - 2026-09-22
 
 > Also carries **2.1.3** (bundle rebuild from a clean tree, 2026-08-22), which shipped

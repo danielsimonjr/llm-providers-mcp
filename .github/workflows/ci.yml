@@ -47,5 +47,9 @@ jobs:
         # dist/<provider>/index.js entrypoints as child processes under Node.
         run: bun run build
 
+      - name: Check committed bundles match a fresh build
+        # Rebuilds both plugin bundles into a temporary folder and compares bytes.
+        run: bun run check:bundle-content
+
       - name: Run tests
         run: bun run test
