@@ -1,5 +1,7 @@
 import { build } from "esbuild";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Both committed bundles had NO build script and no bundler dependency, so the shipped
 // artifacts were UNREPRODUCIBLE: a source fix could land while the plugins kept serving
@@ -9,7 +11,14 @@ import { readFileSync } from "node:fs";
 //   __commonJS / __toESM helpers  -> esbuild, bundle: true
 //   line-2 createRequire banner   -> format esm, platform node, this exact shim
 //   line-1 shebang                -> each entry is a bin
-const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+//
+// Usage: bun scripts/bundle.mjs [outputRoot]
+//   outputRoot defaults to the repository root, so the committed bundles are rewritten in place.
+//   The content check passes a temporary directory and compares the result with the committed files.
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const outputRoot = process.argv[2] ?? REPO_ROOT;
+
+const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
 
 // NO SHEBANG IN THE BANNER. Both entries already start with one and esbuild preserves it;
 // a second emits `#!/usr/bin/env node` on line 2, which is a syntax error, not a comment.
@@ -29,15 +38,24 @@ const TARGETS = [
   { entry: "src/openai/index.ts", out: "plugins/llm-openai/bundle/index.mjs" },
 ];
 
+// `debug` loads supports-color inside a try block as an OPTIONAL peer. It is not in the lockfile,
+// so esbuild resolved it from a folder above the repository (the home folder of the machine that
+// built the bundle), and the shipped bytes depended on that machine. Left external, the bundle
+// keeps a runtime `require` that fails inside that try block, so debug falls back to its default
+// stderr colours. Only the colouring of DEBUG output changes.
+const EXTERNAL = ["supports-color"];
+
 for (const { entry, out } of TARGETS) {
   await build({
+    absWorkingDir: REPO_ROOT,
     entryPoints: [entry],
     bundle: true,
     platform: "node",
     target: "node20",
     format: "esm",
     banner: { js: banner },
-    outfile: out,
+    outfile: join(outputRoot, out),
+    external: EXTERNAL,
     logLevel: "warning",
     define: { __PKG_VERSION__: JSON.stringify(pkg.version) },
   });

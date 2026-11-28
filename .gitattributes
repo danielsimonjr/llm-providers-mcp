@@ -1,0 +1,4 @@
+# Bundles are build output compared byte for byte (scripts/check-bundle-content.mjs).
+# Keep LF in the working copy on every OS, so a Windows checkout with core.autocrlf=true
+# does not differ from the committed blob by line endings alone.
+plugins/*/bundle/** -text
