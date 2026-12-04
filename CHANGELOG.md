@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The companion-skills plan in `docs/superpowers/plans` names repositories by the placeholder `<workspace>`. The plan held the home-folder paths of one machine.
+
 ## [2.3.0] - 2026-12-03
 
 ### Added

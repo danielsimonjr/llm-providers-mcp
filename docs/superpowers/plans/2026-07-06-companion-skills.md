@@ -6,7 +6,7 @@
 
 **Architecture:** Markdown skill files (`SKILL.md` + `README.md`) added to two plugin repos, plus per-repo version bumps + README/CHANGELOG updates. memory-mcp is flat (`skills/memory/`); llm-providers-mcp is git-subdir, so its skills live under each sub-plugin (`plugins/llm-openai/skills/openai/`, `plugins/llm-gemini/skills/gemini/`).
 
-**Tech Stack:** Markdown + YAML frontmatter. Reference style: `C:\Users\danie\Github\math-mcp\skills\math\SKILL.md` and `C:\Users\danie\Github\dropbox-mcp\skills\dropbox\SKILL.md`.
+**Tech Stack:** Markdown + YAML frontmatter. Reference style: `<workspace>\math-mcp\skills\math\SKILL.md` and `<workspace>\dropbox-mcp\skills\dropbox\SKILL.md`.
 
 ## Global Constraints
 
@@ -24,10 +24,10 @@
 ### Task 1: `memory` skill (memory-mcp)
 
 **Files:**
-- Create: `C:\Users\danie\Github\memory-mcp\skills\memory\SKILL.md`
-- Create: `C:\Users\danie\Github\memory-mcp\skills\memory\README.md`
-- Read (for content, do not modify): `C:\Users\danie\Github\memory-mcp\.claude\commands\{MEMORY,EXPLORE,MIGRATE}.md`
-- Reference (style): `C:\Users\danie\Github\math-mcp\skills\math\SKILL.md`
+- Create: `<workspace>\memory-mcp\skills\memory\SKILL.md`
+- Create: `<workspace>\memory-mcp\skills\memory\README.md`
+- Read (for content, do not modify): `<workspace>\memory-mcp\.claude\commands\{MEMORY,EXPLORE,MIGRATE}.md`
+- Reference (style): `<workspace>\math-mcp\skills\math\SKILL.md`
 
 - [ ] **Step 1: Verify the live memory-mcp tool names**
 
@@ -61,7 +61,7 @@ Read both files. Confirm: frontmatter `name: memory`; all sections present; no p
 - [ ] **Step 6: Commit**
 
 ```bash
-cd "C:/Users/danie/Github/memory-mcp"
+cd "<workspace>/memory-mcp"
 git add skills/memory/SKILL.md skills/memory/README.md
 git commit -m "feat(skill): add memory-mcp:memory playbook (MEMORY/EXPLORE/MIGRATE)"
 ```
@@ -71,10 +71,10 @@ git commit -m "feat(skill): add memory-mcp:memory playbook (MEMORY/EXPLORE/MIGRA
 ### Task 2: `openai` + `gemini` skills (llm-providers-mcp)
 
 **Files:**
-- Create: `C:\Users\danie\Github\llm-providers-mcp\plugins\llm-openai\skills\openai\SKILL.md` + `README.md`
-- Create: `C:\Users\danie\Github\llm-providers-mcp\plugins\llm-gemini\skills\gemini\SKILL.md` + `README.md`
-- Read (content): `C:\Users\danie\Github\llm-providers-mcp\.claude\commands\{askOpenAI,askOpenAIPro,askGemini,askGeminiPro}.md`
-- Reference (style): `C:\Users\danie\Github\math-mcp\skills\math\SKILL.md`
+- Create: `<workspace>\llm-providers-mcp\plugins\llm-openai\skills\openai\SKILL.md` + `README.md`
+- Create: `<workspace>\llm-providers-mcp\plugins\llm-gemini\skills\gemini\SKILL.md` + `README.md`
+- Read (content): `<workspace>\llm-providers-mcp\.claude\commands\{askOpenAI,askOpenAIPro,askGemini,askGeminiPro}.md`
+- Reference (style): `<workspace>\math-mcp\skills\math\SKILL.md`
 
 - [ ] **Step 1: Verify the live tool names**
 
@@ -113,7 +113,7 @@ Confirm both frontmatter names (`openai`, `gemini`); tool names match Step-1 `To
 - [ ] **Step 7: Commit**
 
 ```bash
-cd "C:/Users/danie/Github/llm-providers-mcp"
+cd "<workspace>/llm-providers-mcp"
 git add plugins/llm-openai/skills plugins/llm-gemini/skills
 git commit -m "feat(skill): add llm-openai:openai and llm-gemini:gemini playbooks"
 ```
@@ -123,9 +123,9 @@ git commit -m "feat(skill): add llm-openai:openai and llm-gemini:gemini playbook
 ### Task 3: Release memory-mcp (12.6.0)
 
 **Files:**
-- Modify: `C:\Users\danie\Github\memory-mcp\.claude-plugin\plugin.json` (12.5.2 → 12.6.0)
-- Modify: `C:\Users\danie\Github\memory-mcp\README.md`
-- Modify: `C:\Users\danie\Github\memory-mcp\CHANGELOG.md`
+- Modify: `<workspace>\memory-mcp\.claude-plugin\plugin.json` (12.5.2 → 12.6.0)
+- Modify: `<workspace>\memory-mcp\README.md`
+- Modify: `<workspace>\memory-mcp\CHANGELOG.md`
 
 - [ ] **Step 1: Bump `plugin.json`** version `12.5.2` → `12.6.0` (leave name/description).
 - [ ] **Step 2: README** — add a short "## Companion skill" note: the plugin now ships a `memory` skill (`memory-mcp:memory`, `/memory`) — a playbook over the knowledge-graph tools (graph CRUD/search/maintenance, project indexing, storage migration); see `skills/memory/SKILL.md`. No version/date in the note body. (Do not touch the `package.json`/npm version — this is a plugin-manifest release; if the README shows a version badge, leave it.)
@@ -133,7 +133,7 @@ git commit -m "feat(skill): add llm-openai:openai and llm-gemini:gemini playbook
 - [ ] **Step 4: Verify + commit + push**
 
 ```bash
-cd "C:/Users/danie/Github/memory-mcp"
+cd "<workspace>/memory-mcp"
 grep -n '"version"' .claude-plugin/plugin.json     # expect 12.6.0
 git add .claude-plugin/plugin.json README.md CHANGELOG.md
 git commit -m "release: memory-mcp 12.6.0 — ship the memory companion skill"
@@ -147,10 +147,10 @@ git rev-parse HEAD
 ### Task 4: Release llm-providers-mcp (llm-openai 2.1.0, llm-gemini 2.1.0)
 
 **Files:**
-- Modify: `C:\Users\danie\Github\llm-providers-mcp\plugins\llm-openai\.claude-plugin\plugin.json` (2.0.0 → 2.1.0)
-- Modify: `C:\Users\danie\Github\llm-providers-mcp\plugins\llm-gemini\.claude-plugin\plugin.json` (2.0.0 → 2.1.0)
-- Modify: `C:\Users\danie\Github\llm-providers-mcp\README.md`
-- Modify: `C:\Users\danie\Github\llm-providers-mcp\CHANGELOG.md`
+- Modify: `<workspace>\llm-providers-mcp\plugins\llm-openai\.claude-plugin\plugin.json` (2.0.0 → 2.1.0)
+- Modify: `<workspace>\llm-providers-mcp\plugins\llm-gemini\.claude-plugin\plugin.json` (2.0.0 → 2.1.0)
+- Modify: `<workspace>\llm-providers-mcp\README.md`
+- Modify: `<workspace>\llm-providers-mcp\CHANGELOG.md`
 
 - [ ] **Step 1: Bump both sub-plugin manifests** to `2.1.0` (version field only).
 - [ ] **Step 2: README** — add a short note that the `llm-openai` plugin now ships an `openai` skill (`llm-openai:openai`, `/openai`) and `llm-gemini` ships a `gemini` skill (`llm-gemini:gemini`, `/gemini`) — playbooks over the quick/reasoning query tools; see the respective `plugins/*/skills/*/SKILL.md`. No version/date in the note.
@@ -158,7 +158,7 @@ git rev-parse HEAD
 - [ ] **Step 4: Verify + commit + push**
 
 ```bash
-cd "C:/Users/danie/Github/llm-providers-mcp"
+cd "<workspace>/llm-providers-mcp"
 grep -n '"version"' plugins/llm-openai/.claude-plugin/plugin.json plugins/llm-gemini/.claude-plugin/plugin.json   # expect 2.1.0 x2
 git add plugins/llm-openai/.claude-plugin/plugin.json plugins/llm-gemini/.claude-plugin/plugin.json README.md CHANGELOG.md
 git commit -m "release: llm-openai + llm-gemini 2.1.0 — ship openai/gemini companion skills"
