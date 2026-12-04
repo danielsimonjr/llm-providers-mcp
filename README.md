@@ -57,7 +57,17 @@ Keys live in environment variables only — never on disk inside this repo.
 [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "AIza...", "User")
 ```
 
-Optional model overrides are described under "Configure models".
+## Setup steps
+
+1. Install and build (see "Install").
+2. Set the API keys (see "Configure keys").
+3. **Configure the models file.**
+   - Each plugin has a `models.yaml` beside its bundle. The `models.yaml` at the repository root is the source of these copies.
+   - The shipped values are examples. They are not a promise that your account can use them.
+   - Edit each role so that it names a model that your OpenAI or Google account can use.
+   - If the account cannot use a model, the first request that uses it returns an error.
+   - To keep your edit when the plugin updates, put your file outside the plugin folder. Set `LLM_PROVIDERS_MODELS_FILE` to the path of that file.
+   - For the full rules, see "Configure models".
 
 ## Configure models
 
