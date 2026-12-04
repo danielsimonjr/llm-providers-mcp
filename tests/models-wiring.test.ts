@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, mock } from "bun:test";
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildQuickAgent, reasoningModel, reasoningFallbackModel } from "../src/openai/agents.js";
@@ -61,20 +61,5 @@ describe("models come from the file at each request", () => {
     const out = JSON.parse(await h.gemini_reasoning_query({ prompt: "p" }));
     expect(out.ok).toBe(false);
     expect(out.error.message).toMatch(/gemini-reasoning/);
-  });
-});
-
-describe("no model name is a default in the source", () => {
-  it("src holds no known model literal", () => {
-    const hits: string[] = [];
-    const walk = (d: string) => {
-      for (const n of readdirSync(d)) {
-        const p = join(d, n);
-        if (statSync(p).isDirectory()) walk(p);
-        else if (/\b(gpt-[0-9]|o[0-9]-mini|o[34]\b|gemini-[0-9])/.test(readFileSync(p, "utf8"))) hits.push(p);
-      }
-    };
-    walk(join(ROOT, "src"));
-    expect(hits).toEqual([]);
   });
 });

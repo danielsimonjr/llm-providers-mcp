@@ -29,7 +29,7 @@ playbooks over the quick/reasoning query tools; see the respective
 | Server | Tool | Intent |
 |---|---|---|
 | `llm-openai` | `openai_quick_query` | Fast one-shot (gpt-4o-mini) |
-| | `openai_reasoning_query` | Deep reasoning (o3-mini) |
+| | `openai_reasoning_query` | Deep reasoning (o3) |
 | | `openai_agent_run` | Hand off an autonomous task |
 | `llm-gemini` | `gemini_quick_query` | Fast one-shot (Gemini Flash) |
 | | `gemini_reasoning_query` | Deep reasoning (Gemini Pro) |

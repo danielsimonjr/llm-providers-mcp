@@ -1,6 +1,6 @@
 ---
 name: openai
-description: "Ask OpenAI via the llm-openai MCP server (codename Eve). Use when the user says 'ask OpenAI', 'ask GPT', 'ask o3 / the reasoning model', 'get a second opinion from OpenAI', or wants OpenAI to answer/analyze something. Covers the quick model (gpt-4o-mini via openai_quick_query) for everyday questions and the reasoning model (o3-mini via openai_reasoning_query) for architecture, hard bugs, formal reasoning, and step-by-step decomposition. Not for image input."
+description: "Ask OpenAI via the llm-openai MCP server (codename Eve). Use when the user says 'ask OpenAI', 'ask GPT', 'ask o3 / the reasoning model', 'get a second opinion from OpenAI', or wants OpenAI to answer/analyze something. Covers the quick model (gpt-4o-mini via openai_quick_query) for everyday questions and the reasoning model (o3 via openai_reasoning_query) for architecture, hard bugs, formal reasoning, and step-by-step decomposition. Not for image input."
 ---
 
 # OpenAI
@@ -16,7 +16,7 @@ The three tools are called with their fully-qualified names: `mcp__plugin_llm-op
 | Tool | Model | Use for |
 |---|---|---|
 | `openai_quick_query` | gpt-4o-mini (default) | Everyday questions — short factual lookups, quick rewrites, format conversions, classifications. Fast and cheap. |
-| `openai_reasoning_query` | o3-mini | Architecture questions, hard bugs, formal reasoning, step-by-step decomposition. Slower and more expensive — reach for it when the question actually needs multi-step reasoning, not by default. |
+| `openai_reasoning_query` | o3 | Architecture questions, hard bugs, formal reasoning, step-by-step decomposition. Slower and more expensive — reach for it when the question actually needs multi-step reasoning, not by default. |
 | `openai_agent_run` | agentic run | Hand off an end-to-end task you want OpenAI to work autonomously, rather than a single question/answer exchange. More expensive than either query tool — reserve for work that genuinely needs autonomy. |
 
 Default to `openai_quick_query` unless the question needs the reasoning model — architecture questions, hard bugs, formal reasoning, or a problem that needs to be decomposed step by step.
@@ -25,7 +25,7 @@ Default to `openai_quick_query` unless the question needs the reasoning model �
 
 1. Call the appropriate tool with the user's question.
 2. Report OpenAI's answer verbatim — don't paraphrase or trim it.
-3. Append a single-line footer with the `model` field from the tool response, e.g. `— gpt-4o-mini` or `— o3-mini`.
+3. Append a single-line footer with the `model` field from the tool response, e.g. `— gpt-4o-mini` or `— o3`.
 4. If the response is an error (`ok: false`), show the error's `kind` and `message` as-is — do not speculate about the cause.
 5. If no question was given, ask the user what they want sent to OpenAI before calling any tool.
 
