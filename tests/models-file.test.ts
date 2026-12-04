@@ -19,11 +19,11 @@ import {
 const GOOD = `
 schema: 1
 hosts:
-  evo: { provider: ollama, url: "http://evo-x2:11434" }
+  local: { provider: ollama, url: "http://ollama.example:11434" }
   cloud: { provider: anthropic }
 roles:
-  chat:   { model: "qwen3.8:27b", num_ctx: 131072, host: evo }
-  vision: { model: "qwen35-4b-mix:latest", num_ctx: 8192, host: evo }
+  chat:   { model: "llama3.2:3b", num_ctx: 131072, host: local }
+  vision: { model: "nomic-embed-text", num_ctx: 8192, host: local }
   review: { model: "claude-opus-5-5", host: cloud }
 `;
 
@@ -43,9 +43,9 @@ function reasonOf(text: string): string {
 test("a valid file gives its hosts and roles", () => {
   const f = parseModelsFile(GOOD, "X:/models.yaml");
   assert.equal(f.schema, 1);
-  assert.deepEqual(f.hosts["evo"], { provider: "ollama", url: "http://evo-x2:11434" });
+  assert.deepEqual(f.hosts["local"], { provider: "ollama", url: "http://ollama.example:11434" });
   assert.deepEqual(f.hosts["cloud"], { provider: "anthropic" });
-  assert.deepEqual(f.roles["chat"], { model: "qwen3.8:27b", num_ctx: 131072, host: "evo" });
+  assert.deepEqual(f.roles["chat"], { model: "llama3.2:3b", num_ctx: 131072, host: "local" });
   assert.deepEqual(f.roles["review"], { model: "claude-opus-5-5", host: "cloud" });
 });
 
@@ -90,9 +90,9 @@ test("a context length is a whole number from 1 to 2147483647", () => {
 });
 
 test("an Ollama host needs an http or https URL", () => {
-  assert.match(reasonOf(GOOD.replace(', url: "http://evo-x2:11434"', "")), /host "evo".*url/);
-  assert.match(reasonOf(GOOD.replace("http://evo-x2:11434", "ftp://evo-x2")), /host "evo".*url/);
-  assert.match(reasonOf(GOOD.replace("http://evo-x2:11434", "evo-x2:11434")), /host "evo".*url/);
+  assert.match(reasonOf(GOOD.replace(', url: "http://ollama.example:11434"', "")), /host "local".*url/);
+  assert.match(reasonOf(GOOD.replace("http://ollama.example:11434", "ftp://ollama.example")), /host "local".*url/);
+  assert.match(reasonOf(GOOD.replace("http://ollama.example:11434", "ollama.example:11434")), /host "local".*url/);
 });
 
 test("an unknown provider is refused", () => {
@@ -101,7 +101,7 @@ test("an unknown provider is refused", () => {
 
 test("a role name or a host name with a wrong form is refused", () => {
   assert.match(reasonOf(GOOD.replace("  chat:", "  Chat Model:")), /name/);
-  assert.match(reasonOf(GOOD.replace("  evo:", "  EVO 1:").replace(/host: evo/g, "host: EVO 1")), /name/);
+  assert.match(reasonOf(GOOD.replace("  local:", "  LOCAL 1:").replace(/host: local/g, "host: LOCAL 1")), /name/);
 });
 
 test("an anchor, an alias, a tag and a second document are refused", () => {
@@ -110,7 +110,7 @@ test("an anchor, an alias, a tag and a second document are refused", () => {
     reasonOf(GOOD.replace("chat:   {", "chat: &c {").replace(/vision: \{[^}]*\}/, "vision: *c")),
     /anchor|alias/,
   );
-  assert.match(reasonOf(GOOD.replace('"qwen3.8:27b"', '!!str "qwen3.8:27b"')), /tag/);
+  assert.match(reasonOf(GOOD.replace('"llama3.2:3b"', '!!str "llama3.2:3b"')), /tag/);
   assert.match(reasonOf(GOOD + "---\nschema: 1\n"), /one document/);
 });
 
@@ -122,9 +122,9 @@ test("resolveRole gives the model, the context length and the host of a role", (
   const f = parseModelsFile(GOOD, "X:/models.yaml");
   assert.deepEqual(resolveRole(f, "vision"), {
     role: "vision",
-    model: "qwen35-4b-mix:latest",
+    model: "nomic-embed-text",
     num_ctx: 8192,
-    host: { name: "evo", provider: "ollama", url: "http://evo-x2:11434" },
+    host: { name: "local", provider: "ollama", url: "http://ollama.example:11434" },
   });
   assert.deepEqual(resolveRole(f, "review"), {
     role: "review",
@@ -138,7 +138,7 @@ test("resolveRole lets the variable of the tool replace the model and the contex
   const r = resolveRole(f, "vision", { model: " other:1 ", num_ctx: "4096" });
   assert.equal(r.model, "other:1");
   assert.equal(r.num_ctx, 4096);
-  assert.equal(resolveRole(f, "vision", { model: "  ", num_ctx: "" }).model, "qwen35-4b-mix:latest");
+  assert.equal(resolveRole(f, "vision", { model: "  ", num_ctx: "" }).model, "nomic-embed-text");
   assert.throws(() => resolveRole(f, "vision", { num_ctx: "many" }), /num_ctx/);
 });
 
@@ -207,7 +207,7 @@ test("readModelsFile reads a file, and a missing file is an error with the path"
   const dir = mkdtempSync(join(tmpdir(), "fleet-models-"));
   const path = join(dir, "models.yaml");
   writeFileSync(path, GOOD);
-  assert.equal(readModelsFile(path).roles["chat"]?.model, "qwen3.8:27b");
+  assert.equal(readModelsFile(path).roles["chat"]?.model, "llama3.2:3b");
   const missing = join(dir, "none.yaml");
   assert.throws(
     () => readModelsFile(missing),
