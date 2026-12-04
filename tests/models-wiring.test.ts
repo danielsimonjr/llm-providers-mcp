@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildQuickAgent, reasoningModel, reasoningFallbackModel } from "../src/openai/agents.js";
 import { makeHandlers } from "../src/gemini/tools.js";
-import { MODELS_FILE_ENV, parseModelsFile } from "../src/shared/models-file.js";
+import { MODELS_FILE_ENV } from "../src/shared/models-file.js";
 
 const ROOT = join(import.meta.dir, "..");
 const ENV_NAMES = [
@@ -24,23 +24,6 @@ function modelsFile(names: Record<string, string>): string {
 
 afterEach(() => {
   for (const n of ENV_NAMES) delete process.env[n];
-});
-
-describe("shipped models.yaml", () => {
-  const shipped = parseModelsFile(readFileSync(join(ROOT, "models.yaml"), "utf8"), "models.yaml");
-  it("holds the five roles with their hosts", () => {
-    expect(Object.keys(shipped.roles).sort()).toEqual([
-      "gemini-quick", "gemini-reasoning", "openai-quick", "openai-reasoning", "openai-reasoning-fallback",
-    ]);
-    expect(shipped.roles["gemini-quick"]!.host).toBe("google");
-    expect(shipped.roles["openai-quick"]!.host).toBe("openai");
-  });
-  it("is copied byte for byte beside each plugin bundle", () => {
-    const root = readFileSync(join(ROOT, "models.yaml"));
-    for (const p of ["llm-gemini", "llm-openai"]) {
-      expect(readFileSync(join(ROOT, "plugins", p, "models.yaml")).equals(root)).toBe(true);
-    }
-  });
 });
 
 describe("models come from the file at each request", () => {

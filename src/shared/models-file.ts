@@ -85,31 +85,34 @@ export class ModelsFileError extends Error {
 }
 
 /**
- * The path of the models file.
+ * The path of the models file from the environment.
  *
- * The variable {@link MODELS_FILE_ENV} gives the path when it is set and not blank. Otherwise the
- * function looks for the shipped file, `models.yaml`, in the folder of the running module and
- * in the two folders above it. These three places cover the plugin bundle
- * (`plugins/<name>/bundle/index.mjs`), the build output (`dist/<name>/index.js`) and the
- * source (`src/<name>/...`).
- *
- * @param moduleUrl The `import.meta.url` of the running module. It gives the start folder.
- * @throws Error when the variable is not set and no shipped file exists. The message lists the
- * places that the function checked.
+ * @throws Error when {@link MODELS_FILE_ENV} is absent or blank.
  */
-export function resolveModelsPath(
-  moduleUrl: string = import.meta.url,
-  env: NodeJS.ProcessEnv = process.env,
-): string {
+export function resolveModelsPath(env: NodeJS.ProcessEnv = process.env): string {
   const value = env[MODELS_FILE_ENV]?.trim();
-  if (value) return value;
+  if (!value) {
+    throw new Error(`${MODELS_FILE_ENV} is not set. Set it to the path of the models file.`);
+  }
+  return value;
+}
+
+/**
+ * The path of the shipped models file.
+ *
+ * The function looks for `models.yaml` in the folder of the running module and in the two folders
+ * above it. These three places cover the plugin bundle (`plugins/<name>/bundle/index.mjs`), the
+ * build output (`dist/<name>/index.js`) and the source (`src/<name>/...`).
+ *
+ * @param moduleUrl The `import.meta.url` of the running module.
+ * @throws Error when no shipped file exists. The message lists the places that the function checked.
+ */
+export function shippedModelsPath(moduleUrl: string = import.meta.url): string {
   const here = dirname(fileURLToPath(moduleUrl));
   const places = [here, dirname(here), dirname(dirname(here))].map((d) => join(d, MODELS_FILE_NAME));
   const found = places.find((p) => existsSync(p));
   if (!found) {
-    throw new Error(
-      `${MODELS_FILE_ENV} is not set and no shipped ${MODELS_FILE_NAME} exists. Checked: ${places.join(", ")}`,
-    );
+    throw new Error(`no shipped ${MODELS_FILE_NAME} exists. Checked: ${places.join(", ")}`);
   }
   return found;
 }
@@ -118,10 +121,9 @@ export function resolveModelsPath(
  * The model of one role, read at the time of the call.
  *
  * Precedence: the variable `envName` (when it is set and not blank), then the models file, then
- * an error. The file is not read when the variable gives the model.
+ * an error. The file is the one that {@link MODELS_FILE_ENV} names, or else the shipped file. The
+ * file is not read when the variable gives the model.
  *
- * @param role The name of the role in the file.
- * @param envName The name of the environment variable that overrides the model.
  * @throws ModelsFileError when the file is missing or invalid, or does not hold the role.
  */
 export function modelFor(
@@ -132,8 +134,8 @@ export function modelFor(
 ): string {
   const override = env[envName]?.trim();
   if (override) return override;
-  const file = readModelsFile(resolveModelsPath(moduleUrl, env));
-  return resolveRole(file, role).model;
+  const path = env[MODELS_FILE_ENV]?.trim() ? resolveModelsPath(env) : shippedModelsPath(moduleUrl);
+  return resolveRole(readModelsFile(path), role).model;
 }
 
 /**

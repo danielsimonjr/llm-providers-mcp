@@ -48254,24 +48254,27 @@ var ModelsFileError = class extends Error {
     this.reason = reason;
   }
 };
-function resolveModelsPath(moduleUrl = import.meta.url, env2 = process.env) {
+function resolveModelsPath(env2 = process.env) {
   const value = env2[MODELS_FILE_ENV]?.trim();
-  if (value) return value;
+  if (!value) {
+    throw new Error(`${MODELS_FILE_ENV} is not set. Set it to the path of the models file.`);
+  }
+  return value;
+}
+function shippedModelsPath(moduleUrl = import.meta.url) {
   const here = dirname(fileURLToPath(moduleUrl));
   const places = [here, dirname(here), dirname(dirname(here))].map((d) => join2(d, MODELS_FILE_NAME));
   const found = places.find((p) => existsSync(p));
   if (!found) {
-    throw new Error(
-      `${MODELS_FILE_ENV} is not set and no shipped ${MODELS_FILE_NAME} exists. Checked: ${places.join(", ")}`
-    );
+    throw new Error(`no shipped ${MODELS_FILE_NAME} exists. Checked: ${places.join(", ")}`);
   }
   return found;
 }
 function modelFor(role, envName, moduleUrl = import.meta.url, env2 = process.env) {
   const override = env2[envName]?.trim();
   if (override) return override;
-  const file = readModelsFile(resolveModelsPath(moduleUrl, env2));
-  return resolveRole(file, role).model;
+  const path2 = env2[MODELS_FILE_ENV]?.trim() ? resolveModelsPath(env2) : shippedModelsPath(moduleUrl);
+  return resolveRole(readModelsFile(path2), role).model;
 }
 function readModelsFile(path2) {
   let text;

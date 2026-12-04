@@ -12,6 +12,7 @@ import {
   parseModelsFile,
   readModelsFile,
   resolveModelsPath,
+  shippedModelsPath,
   resolveRole,
 } from "../src/shared/models-file.js";
 
@@ -153,24 +154,26 @@ test("resolveRole fails on a role that the file does not hold, and names the rol
   );
 });
 
-test("resolveModelsPath reads the variable first", () => {
-  assert.equal(resolveModelsPath(import.meta.url, { [MODELS_FILE_ENV]: " X:/m.yaml " }), "X:/m.yaml");
+test("resolveModelsPath reads the variable and refuses a missing or blank value", () => {
+  assert.equal(resolveModelsPath({ [MODELS_FILE_ENV]: " X:/m.yaml " }), "X:/m.yaml");
+  assert.throws(() => resolveModelsPath({}), new RegExp(MODELS_FILE_ENV));
+  assert.throws(() => resolveModelsPath({ [MODELS_FILE_ENV]: "  " }), new RegExp(MODELS_FILE_ENV));
 });
 
-test("resolveModelsPath finds the shipped file from the folder of the module and the two above it", () => {
+test("shippedModelsPath finds the shipped file from the folder of the module and the two above it", () => {
   const root = mkdtempSync(join(tmpdir(), "models-path-"));
   mkdirSync(join(root, "a", "b"), { recursive: true });
   writeFileSync(join(root, "models.yaml"), GOOD);
   const url = pathToFileURL(join(root, "a", "b", "index.mjs")).href;
-  assert.equal(resolveModelsPath(url, {}), join(root, "models.yaml"));
+  assert.equal(shippedModelsPath(url), join(root, "models.yaml"));
   writeFileSync(join(root, "a", "models.yaml"), GOOD);
-  assert.equal(resolveModelsPath(url, { [MODELS_FILE_ENV]: "  " }), join(root, "a", "models.yaml"));
+  assert.equal(shippedModelsPath(url), join(root, "a", "models.yaml"));
 });
 
-test("resolveModelsPath fails when there is no variable and no shipped file", () => {
+test("shippedModelsPath fails when there is no shipped file", () => {
   const root = mkdtempSync(join(tmpdir(), "models-none-"));
   const url = pathToFileURL(join(root, "index.mjs")).href;
-  assert.throws(() => resolveModelsPath(url, {}), new RegExp(MODELS_FILE_ENV));
+  assert.throws(() => shippedModelsPath(url), /no shipped models.yaml/);
 });
 
 test("modelFor: the variable of the tool wins and the file is not read", () => {
