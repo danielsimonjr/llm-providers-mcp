@@ -1,7 +1,13 @@
-import { describe, it, expect, afterEach } from "bun:test";
+import { describe, it, expect, afterEach, beforeEach } from "bun:test";
+import { writeFixtureModels } from "./fixture-models.js";
 import { buildQuickAgent, buildReasoningAgent, buildGeneralistAgent } from "../src/openai/agents.js";
 
+beforeEach(() => {
+  process.env.LLM_PROVIDERS_MODELS_FILE = writeFixtureModels();
+});
+
 afterEach(() => {
+  delete process.env.LLM_PROVIDERS_MODELS_FILE;
   delete process.env.OPENAI_QUICK_MODEL;
   delete process.env.OPENAI_REASONING_MODEL;
 });

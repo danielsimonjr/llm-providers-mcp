@@ -10,7 +10,7 @@ hosts:
   google: { provider: google }
 roles:
   openai-quick:              { model: "gpt-4o-mini", host: openai }
-  openai-reasoning:          { model: "o3-mini", host: openai }
+  openai-reasoning:          { model: "o3", host: openai }
   openai-reasoning-fallback: { model: "o4-mini", host: openai }
   gemini-quick:              { model: "gemini-2.5-flash", host: google }
   gemini-reasoning:          { model: "gemini-2.5-pro", host: google }

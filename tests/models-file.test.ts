@@ -214,3 +214,12 @@ test("readModelsFile reads a file, and a missing file is an error with the path"
     (err: unknown) => err instanceof ModelsFileError && err.path === missing && /read/.test(err.reason),
   );
 });
+
+test("a blank variable (what ${VAR:-} gives) counts as absent and the shipped file is used", () => {
+  const root = mkdtempSync(join(tmpdir(), "models-blank-"));
+  writeFileSync(join(root, "models.yaml"), GOOD);
+  const url = pathToFileURL(join(root, "index.mjs")).href;
+  for (const blank of ["", "   "]) {
+    assert.equal(modelFor("review", "M_X", url, { [MODELS_FILE_ENV]: blank }), "claude-opus-5-5");
+  }
+});

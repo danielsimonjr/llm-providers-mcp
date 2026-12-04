@@ -1,5 +1,13 @@
-import { describe, it, expect, mock } from "bun:test";
+import { describe, it, expect, mock, beforeEach, afterEach } from "bun:test";
+import { writeFixtureModels } from "./fixture-models.js";
 import { makeHandlers, TOOLS } from "../src/gemini/tools.js";
+
+beforeEach(() => {
+  process.env.LLM_PROVIDERS_MODELS_FILE = writeFixtureModels();
+});
+afterEach(() => {
+  delete process.env.LLM_PROVIDERS_MODELS_FILE;
+});
 
 describe("gemini TOOLS defs", () => {
   it("exposes exactly the three tool names", () => {
