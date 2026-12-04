@@ -8,6 +8,7 @@
       ],
       "env": {
         "OPENAI_REASONING_MODEL": "o3",
+        "LLM_PROVIDERS_MODELS_FILE": "${LLM_PROVIDERS_MODELS_FILE:-}",
         "_RETRY": "2026-06-17-o4mini-fallback"
       }
     }

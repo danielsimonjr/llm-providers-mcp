@@ -1,28 +1,28 @@
 import { Agent, run } from "@openai/agents";
-import { envOr } from "../shared/secrets.js";
+import { modelFor } from "../shared/models-file.js";
 
 export function buildQuickAgent(): Agent {
   return new Agent({
     name: "OpenAI Quick",
-    model: envOr("OPENAI_QUICK_MODEL", "gpt-4o-mini"),
+    model: modelFor("openai-quick", "OPENAI_QUICK_MODEL"),
     instructions: "You are a fast, direct assistant. Answer concisely. No preamble, no summaries, no filler.",
   });
 }
 
-/** Default reasoning model (overridable via OPENAI_REASONING_MODEL). */
+/** Reasoning model: OPENAI_REASONING_MODEL, else the role `openai-reasoning` of models.yaml. */
 export function reasoningModel(): string {
-  return envOr("OPENAI_REASONING_MODEL", "o3-mini");
+  return modelFor("openai-reasoning", "OPENAI_REASONING_MODEL");
 }
 
 /**
  * Fallback reasoning model used when the primary 429s (rate-limit OR
- * insufficient-quota). o4-mini has far higher rate limits and is cheaper, so it
- * keeps reasoning available when the primary (e.g. o3) is throttled or tier-gated.
+ * insufficient-quota). The fallback model has far higher rate limits and is cheaper, so it
+ * keeps reasoning available when the primary (for example, a larger model set by the override) is throttled or tier-gated.
  * It shares the account credit pool, so it cannot rescue a fully-exhausted
- * balance — that needs billing. Overridable via OPENAI_REASONING_FALLBACK_MODEL.
+ * balance — that needs billing. Overridable via OPENAI_REASONING_FALLBACK_MODEL; else the role `openai-reasoning-fallback` of models.yaml.
  */
 export function reasoningFallbackModel(): string {
-  return envOr("OPENAI_REASONING_FALLBACK_MODEL", "o4-mini");
+  return modelFor("openai-reasoning-fallback", "OPENAI_REASONING_FALLBACK_MODEL");
 }
 
 export function buildReasoningAgent(model: string = reasoningModel()): Agent {

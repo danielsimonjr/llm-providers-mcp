@@ -60,8 +60,9 @@ export function makeHandlers(deps?: Deps): Record<string, Handler> {
   const buildReasoning = deps?.buildReasoningAgent ?? realReasoning;
   const buildGeneralist = deps?.buildGeneralistAgent ?? realGeneralist;
 
-  async function viaAgent(agent: any, input: string): Promise<string> {
+  async function viaAgent(build: () => any, input: string): Promise<string> {
     try {
+      const agent = build();
       const [text, usage] = await runAgent(agent, input);
       return JSON.stringify(ok(text, { provider: "openai", model: agent.model, usage }));
     } catch (err) {
@@ -77,10 +78,16 @@ export function makeHandlers(deps?: Deps): Record<string, Handler> {
    * exhausted balance still surfaces as insufficient_quota from both.
    */
   async function viaAgentWithFallback(
-    primaryAgent: any,
+    buildPrimary: () => any,
     input: string,
     buildFb: () => any,
   ): Promise<string> {
+    let primaryAgent: any;
+    try {
+      primaryAgent = buildPrimary();
+    } catch (err) {
+      return JSON.stringify(classify("openai", err).toToolResponse());
+    }
     try {
       const [text, usage] = await runAgent(primaryAgent, input);
       return JSON.stringify(ok(text, { provider: "openai", model: primaryAgent.model, usage }));
@@ -89,7 +96,13 @@ export function makeHandlers(deps?: Deps): Record<string, Handler> {
       if (pe.kind !== "rate_limit" && pe.kind !== "insufficient_quota") {
         return JSON.stringify(pe.toToolResponse());
       }
-      const fb = buildFb();
+      let fb: any;
+      try {
+        fb = buildFb();
+      } catch (errFb) {
+        // The fallback role is not configured: report that, because the user can act on it.
+        return JSON.stringify(classify("openai", errFb).toToolResponse());
+      }
       if (!fb || fb.model === primaryAgent.model) {
         return JSON.stringify(pe.toToolResponse()); // no distinct fallback to try
       }
@@ -109,10 +122,10 @@ export function makeHandlers(deps?: Deps): Record<string, Handler> {
   }
 
   return {
-    openai_quick_query: (args: { prompt: string }) => viaAgent(buildQuick(), args.prompt),
+    openai_quick_query: (args: { prompt: string }) => viaAgent(buildQuick, args.prompt),
     openai_reasoning_query: (args: { prompt: string }) =>
-      viaAgentWithFallback(buildReasoning(), args.prompt, () => buildReasoning(reasoningFallbackModel())),
+      viaAgentWithFallback(() => buildReasoning(), args.prompt, () => buildReasoning(reasoningFallbackModel())),
     openai_agent_run: (args: { task: string }) =>
-      viaAgentWithFallback(buildGeneralist(), args.task, () => buildGeneralist(reasoningFallbackModel())),
+      viaAgentWithFallback(() => buildGeneralist(), args.task, () => buildGeneralist(reasoningFallbackModel())),
   };
 }

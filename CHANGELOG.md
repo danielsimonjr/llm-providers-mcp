@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`models.yaml` holds the model of each role.** The five roles are `openai-quick`, `openai-reasoning`, `openai-reasoning-fallback`, `gemini-quick` and `gemini-reasoning`. The file ships beside each plugin bundle and at the repository root. `LLM_PROVIDERS_MODELS_FILE` names a different file. The servers read the file at the start of each request. The existing variables (`OPENAI_QUICK_MODEL` and the others) still override a role. A missing or invalid file, or a missing role, is an error that names the role and the path. The source holds no model name as a default. The `yaml` package (2.9.1) is bundled. `bun run bundle` copies the file beside each bundle, and `check:bundle-content` fails when a copy differs.
+
 ## [2.2.1] - 2026-11-28
 
 ### Changed

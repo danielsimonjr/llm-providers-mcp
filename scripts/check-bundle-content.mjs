@@ -27,7 +27,11 @@ const tempRoot = mkdtempSync(join(tmpdir(), "bundle-check-"));
 let failures = 0;
 try {
   await buildBundles(tempRoot);
-  for (const { out } of TARGETS) {
+  for (const { out, models } of TARGETS) {
+    if (!readFileSync(join(tempRoot, models)).equals(readFileSync(join(REPO_ROOT, models)))) {
+      failures++;
+      console.error(`MISMATCH ${models}: not a byte copy of models.yaml`);
+    }
     const fresh = readFileSync(join(tempRoot, out));
     const committed = readFileSync(join(REPO_ROOT, out));
     if (fresh.equals(committed)) {

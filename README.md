@@ -57,8 +57,37 @@ Keys live in environment variables only — never on disk inside this repo.
 [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "AIza...", "User")
 ```
 
-Optional model overrides: `GEMINI_QUICK_MODEL`, `GEMINI_REASONING_MODEL`,
-`OPENAI_QUICK_MODEL`, `OPENAI_REASONING_MODEL`.
+Optional model overrides are described under "Configure models".
+
+## Configure models
+
+The file `models.yaml` holds the model of each role. Each plugin ships a copy of the file
+beside its bundle, and a source checkout uses the file at the repository root. The server
+reads the file at the start of each request, so an edit takes effect with no restart.
+
+```yaml
+schema: 1
+hosts:
+  openai: { provider: openai }
+  google: { provider: google }
+roles:
+  openai-quick: { model: "<model name>", host: openai }
+```
+
+The roles are `openai-quick`, `openai-reasoning`, `openai-reasoning-fallback`,
+`gemini-quick` and `gemini-reasoning`. For each role the server takes the model in this order:
+
+1. The environment variable of the role: `OPENAI_QUICK_MODEL`, `OPENAI_REASONING_MODEL`,
+   `OPENAI_REASONING_FALLBACK_MODEL`, `GEMINI_QUICK_MODEL` or `GEMINI_REASONING_MODEL`.
+2. The role in the models file.
+3. Otherwise the tool returns an error that names the role and the path of the file.
+
+Set `LLM_PROVIDERS_MODELS_FILE` to the path of a different file. The server then reads that
+file and not the shipped copy. The file is checked strictly: an unknown key, an anchor, an
+alias or a second document is an error.
+
+Edit only the root `models.yaml`. Then run `bun run bundle`, which copies it beside each bundle.
+
 
 ## Register with Claude Code
 
