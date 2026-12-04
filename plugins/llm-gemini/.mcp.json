@@ -7,6 +7,7 @@
         "${CLAUDE_PLUGIN_ROOT}/bundle/index.mjs"
       ],
       "env": {
+        "LLM_PROVIDERS_MODELS_FILE": "${LLM_PROVIDERS_MODELS_FILE:-}",
         "_RETRY": "2026-06-12-github-move"
       }
     }

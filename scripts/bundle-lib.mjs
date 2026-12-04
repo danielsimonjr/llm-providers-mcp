@@ -1,6 +1,6 @@
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Shared by scripts/bundle.mjs (writes the committed bundles) and
@@ -18,8 +18,8 @@ export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 //   line-2 createRequire banner   -> format esm, platform node, this exact shim
 //   line-1 shebang                -> each entry is a bin
 export const TARGETS = [
-  { entry: "src/gemini/index.ts", out: "plugins/llm-gemini/bundle/index.mjs" },
-  { entry: "src/openai/index.ts", out: "plugins/llm-openai/bundle/index.mjs" },
+  { entry: "src/gemini/index.ts", out: "plugins/llm-gemini/bundle/index.mjs", models: "plugins/llm-gemini/models.yaml" },
+  { entry: "src/openai/index.ts", out: "plugins/llm-openai/bundle/index.mjs", models: "plugins/llm-openai/models.yaml" },
 ];
 
 // NO SHEBANG IN THE BANNER. Both entries already start with one and esbuild preserves it;
@@ -44,7 +44,10 @@ const EXTERNAL = ["supports-color"];
 // output folder depth does not change the bytes.
 export async function buildBundles(outputRoot) {
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"));
-  for (const { entry, out } of TARGETS) {
+  for (const { entry, out, models } of TARGETS) {
+    // The shipped models file sits beside each bundle: a plugin install holds the plugin folder only.
+    mkdirSync(dirname(join(outputRoot, models)), { recursive: true });
+    copyFileSync(join(REPO_ROOT, "models.yaml"), join(outputRoot, models));
     await build({
       absWorkingDir: REPO_ROOT,
       entryPoints: [entry],

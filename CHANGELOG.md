@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`models.yaml` holds the model of each role.** The five roles are `openai-quick`, `openai-reasoning`, `openai-reasoning-fallback`, `gemini-quick` and `gemini-reasoning`. The file ships beside each plugin bundle and at the repository root. `LLM_PROVIDERS_MODELS_FILE` names a different file. The servers read the file at the start of each request. The existing variables (`OPENAI_QUICK_MODEL` and the others) still override a role. The plugin `.mcp.json` files set no model variable, and `openai-reasoning` is `o3`, the value the OpenAI plugin used, so a model change is an edit of the file. The reader tests use neutral fixture names. The README has a setup step that tells a new user to configure `models.yaml`. The reader looks up hosts and roles by own keys only, so a name such as `constructor` is not found by inheritance. A missing or invalid file, or a missing role, is an error that names the role and the path. The source holds no model name as a default. The `yaml` package (2.9.1) is bundled. `bun run bundle` copies the file beside each bundle.
+
+### Changed
+
+- **Behaviour change: the default OpenAI reasoning model is now `o3`, not `o3-mini`.** The OpenAI plugin already set `OPENAI_REASONING_MODEL=o3` in its `.mcp.json`, so the plugin does not change. A user who runs the server without the plugin and sets no variable now gets `o3`. The README and the skill texts say `o3`.
+
+- A test reads every model value of `models.yaml` and fails when a model name, or a name of the shapes `o<digits>`, `gpt-`, `gemini-<digit or family>`, `claude-` and `name:tag`, appears in `src`, `tools` or `scripts`. A second test fails when a plugin copy of `models.yaml` differs from the root file.
+
+### Fixed
+
+- **No test sends a request to the model API.** `tests/invalid-args.test.ts` sent one real request to the OpenAI API with a dummy key. It now talks to a local fake server through `OPENAI_BASE_URL`.
+
 ## [2.2.1] - 2026-11-28
 
 ### Changed

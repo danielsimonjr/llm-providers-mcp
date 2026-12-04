@@ -29,7 +29,7 @@ playbooks over the quick/reasoning query tools; see the respective
 | Server | Tool | Intent |
 |---|---|---|
 | `llm-openai` | `openai_quick_query` | Fast one-shot (gpt-4o-mini) |
-| | `openai_reasoning_query` | Deep reasoning (o3-mini) |
+| | `openai_reasoning_query` | Deep reasoning (o3) |
 | | `openai_agent_run` | Hand off an autonomous task |
 | `llm-gemini` | `gemini_quick_query` | Fast one-shot (Gemini Flash) |
 | | `gemini_reasoning_query` | Deep reasoning (Gemini Pro) |
@@ -57,8 +57,47 @@ Keys live in environment variables only — never on disk inside this repo.
 [Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "AIza...", "User")
 ```
 
-Optional model overrides: `GEMINI_QUICK_MODEL`, `GEMINI_REASONING_MODEL`,
-`OPENAI_QUICK_MODEL`, `OPENAI_REASONING_MODEL`.
+## Setup steps
+
+1. Install and build (see "Install").
+2. Set the API keys (see "Configure keys").
+3. **Configure the models file.**
+   - Each plugin has a `models.yaml` beside its bundle. The `models.yaml` at the repository root is the source of these copies.
+   - The shipped values are examples. They are not a promise that your account can use them.
+   - Edit each role so that it names a model that your OpenAI or Google account can use.
+   - If the account cannot use a model, the first request that uses it returns an error.
+   - To keep your edit when the plugin updates, put your file outside the plugin folder. Set `LLM_PROVIDERS_MODELS_FILE` to the path of that file.
+   - For the full rules, see "Configure models".
+
+## Configure models
+
+The file `models.yaml` holds the model of each role. Each plugin ships a copy of the file
+beside its bundle, and a source checkout uses the file at the repository root. The server
+reads the file at the start of each request, so an edit takes effect with no restart.
+
+```yaml
+schema: 1
+hosts:
+  openai: { provider: openai }
+  google: { provider: google }
+roles:
+  openai-quick: { model: "<model name>", host: openai }
+```
+
+The roles are `openai-quick`, `openai-reasoning`, `openai-reasoning-fallback`,
+`gemini-quick` and `gemini-reasoning`. For each role the server takes the model in this order:
+
+1. The environment variable of the role: `OPENAI_QUICK_MODEL`, `OPENAI_REASONING_MODEL`,
+   `OPENAI_REASONING_FALLBACK_MODEL`, `GEMINI_QUICK_MODEL` or `GEMINI_REASONING_MODEL`.
+2. The role in the models file.
+3. Otherwise the tool returns an error that names the role and the path of the file.
+
+Set `LLM_PROVIDERS_MODELS_FILE` to the path of a different file. The server then reads that
+file and not the shipped copy. The file is checked strictly: an unknown key, an anchor, an
+alias or a second document is an error.
+
+Edit only the root `models.yaml`. Then run `bun run bundle`, which copies it beside each bundle.
+
 
 ## Register with Claude Code
 
@@ -86,7 +125,7 @@ cp .claude/commands/*.md ~/.claude/commands/
 | `/askGemini <question>` | Fast one-shot via `gemini_quick_query` | `gemini-2.5-flash` |
 | `/askGeminiPro <question>` | Deep reasoning via `gemini_reasoning_query` | `gemini-2.5-pro` |
 | `/askOpenAI <question>` | Fast one-shot via `openai_quick_query` | `gpt-4o-mini` |
-| `/askOpenAIPro <question>` | Deep reasoning via `openai_reasoning_query` | `o3-mini` |
+| `/askOpenAIPro <question>` | Deep reasoning via `openai_reasoning_query` | `o3` |
 
 Each command includes a single-line model-name footer under the answer so you
 know which provider and model responded.

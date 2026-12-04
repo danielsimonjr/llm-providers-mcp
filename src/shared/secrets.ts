@@ -15,10 +15,6 @@ export function requireEnv(name: string, hint?: string): string {
   return value;
 }
 
-export function envOr(name: string, fallback: string): string {
-  const value = process.env[name];
-  return value ? value : fallback;
-}
 
 export function redact(value: string, keep = 4): string {
   if (!value) return "<empty>";

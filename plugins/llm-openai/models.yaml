@@ -1,0 +1,16 @@
+# The model of each task role. The MCP servers read this file at the start of each request.
+# A model change is one edit of this file. No rebuild is needed.
+#
+# Precedence for each role: the environment variable of the tool (for example
+# OPENAI_QUICK_MODEL), then this file, then an error that names the role and the path.
+# Set LLM_PROVIDERS_MODELS_FILE to use a different file.
+schema: 1
+hosts:
+  openai: { provider: openai }
+  google: { provider: google }
+roles:
+  openai-quick:              { model: "gpt-4o-mini", host: openai }
+  openai-reasoning:          { model: "o3", host: openai }
+  openai-reasoning-fallback: { model: "o4-mini", host: openai }
+  gemini-quick:              { model: "gemini-2.5-flash", host: google }
+  gemini-reasoning:          { model: "gemini-2.5-pro", host: google }
