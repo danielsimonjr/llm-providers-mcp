@@ -47873,7 +47873,7 @@ function makeHandlers(deps) {
 }
 
 // src/shared/version.ts
-var VERSION2 = true ? "2.2.1" : "0.0.0-dev";
+var VERSION2 = true ? "2.3.0" : "0.0.0-dev";
 
 // node_modules/@modelcontextprotocol/server/dist/chunk-Br0eD_fh.mjs
 var __create2 = Object.create;
