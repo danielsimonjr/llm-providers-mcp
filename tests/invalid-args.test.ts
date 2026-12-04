@@ -1,4 +1,5 @@
 import { describe, it, expect } from "bun:test";
+import { createServer } from "node:http";
 import { exchange, legacyToolsListSequence, spawnServer } from "./mcp-protocol.js";
 
 /**
@@ -10,7 +11,8 @@ import { exchange, legacyToolsListSequence, spawnServer } from "./mcp-protocol.j
  * bug, which sent two agents reading a bundled dependency instead of the call.
  *
  * These calls use a dummy key deliberately: validation must reject the call
- * BEFORE any network request, so the assertion holds without credentials.
+ * BEFORE any network request, so the assertion holds without credentials. The one call that
+ * passes validation talks to a local fake server (OPENAI_BASE_URL), so no test leaves the machine.
  */
 function callWith(toolName: string, args: Record<string, unknown>, callId = 2) {
   const seq = legacyToolsListSequence(1);
@@ -69,11 +71,29 @@ describe("invalid arguments are refused in OUR vocabulary", () => {
   }, { timeout: 20000 });
 
   it("a valid call is NOT rejected by the guard (it fails later, on the dummy key)", async () => {
-    const { parsed } = await callTool(
-      "openai", { OPENAI_API_KEY: "dummy" }, "openai_quick_query", { prompt: "hi" },
-    );
-    // Proves the guard lets well-formed calls through: whatever goes wrong next
-    // is an auth/network condition, never our invalid_request refusal.
-    expect(parsed.error?.kind).not.toBe("invalid_request");
+    // A local fake API answers 401. The request never leaves this machine.
+    let hits = 0;
+    const fake = createServer((req, res) => {
+      hits++;
+      req.resume();
+      res.writeHead(401, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: { message: "Incorrect API key provided", type: "invalid_request_error", code: "invalid_api_key" } }));
+    });
+    await new Promise<void>((r) => fake.listen(0, "127.0.0.1", r));
+    try {
+      const { port } = fake.address() as { port: number };
+      const { parsed } = await callTool(
+        "openai",
+        { OPENAI_API_KEY: "dummy", OPENAI_BASE_URL: `http://127.0.0.1:${port}/v1` },
+        "openai_quick_query",
+        { prompt: "hi" },
+      );
+      // Proves the guard lets well-formed calls through: whatever goes wrong next
+      // is an auth condition from the fake server, never our invalid_request refusal.
+      expect(hits).toBeGreaterThan(0);
+      expect(parsed.error?.kind).not.toBe("invalid_request");
+    } finally {
+      fake.close();
+    }
   }, { timeout: 30000 });
 });
