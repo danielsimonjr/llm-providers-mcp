@@ -48337,7 +48337,7 @@ function parseModelsFile(text, path2) {
     if (typeof model !== "string" || model.trim() === "") fail(`${where}: model must be text that is not blank`);
     const hostName = r["host"];
     if (typeof hostName !== "string") fail(`${where}: host must be the name of a host`);
-    const host = hosts[hostName];
+    const host = own(hosts, hostName);
     if (!host) return fail(`${where}: host "${String(hostName)}" is not in hosts`);
     const role = { model: model.trim(), host: hostName };
     if (r["num_ctx"] !== void 0 || host.provider === "ollama") {
@@ -48349,12 +48349,12 @@ function parseModelsFile(text, path2) {
   return { path: path2, schema: SCHEMA_VERSION, hosts, roles };
 }
 function resolveRole(file, role, override = {}) {
-  const entry = file.roles[role];
+  const entry = own(file.roles, role);
   if (!entry) {
     const held = Object.keys(file.roles).sort().join(", ") || "none";
     throw new ModelsFileError(file.path, `role "${role}" is not in the file. The file holds: ${held}`);
   }
-  const host = file.hosts[entry.host];
+  const host = own(file.hosts, entry.host);
   if (!host) throw new ModelsFileError(file.path, `role "${role}": host "${entry.host}" is not in hosts`);
   const out = { role, model: entry.model, host: { name: entry.host, ...host } };
   if (entry.num_ctx !== void 0) out.num_ctx = entry.num_ctx;
@@ -48372,6 +48372,9 @@ function resolveRole(file, role, override = {}) {
 }
 function isNumCtx(v) {
   return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= MAX_NUM_CTX;
+}
+function own(map, key) {
+  return Object.hasOwn(map, key) ? map[key] : void 0;
 }
 function isHttpUrl(v) {
   if (typeof v !== "string") return false;
@@ -48665,7 +48668,7 @@ __export(util_exports2, {
   objectClone: () => objectClone,
   omit: () => omit2,
   optionalKeys: () => optionalKeys2,
-  own: () => own,
+  own: () => own2,
   parsedType: () => parsedType2,
   partial: () => partial2,
   pick: () => pick2,
@@ -49357,21 +49360,21 @@ function members(proto, table) {
       defineBound(proto, key, desc.value);
   }
 }
-function own(inst, key, value, enumerable = true) {
+function own2(inst, key, value, enumerable = true) {
   Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
   return value;
 }
 function hide(inst, key, value) {
-  return own(inst, key, value, false);
+  return own2(inst, key, value, false);
 }
 function defineBound(proto, key, fn) {
   Object.defineProperty(proto, key, {
     configurable: true,
     get() {
-      return this == null ? fn : own(this, key, fn.bind(this));
+      return this == null ? fn : own2(this, key, fn.bind(this));
     },
     set(value) {
-      own(this, key, value);
+      own2(this, key, value);
     }
   });
 }
@@ -49498,12 +49501,12 @@ function $constructor2(name, initializer5, proto, params) {
     inst._zod.traits.add(name);
     initializer5(inst, def);
     if (initialized) {
-      const own2 = Object.getPrototypeOf(inst);
+      const own3 = Object.getPrototypeOf(inst);
       const ctorProto = inst._zod.constr.prototype;
-      let up = own2;
+      let up = own3;
       while (up && up !== ctorProto)
         up = Object.getPrototypeOf(up);
-      const target = up ?? own2;
+      const target = up ?? own3;
       if (!initialized.has(target)) {
         initialized.add(target);
         members(target, protoMembers);
@@ -50394,7 +50397,7 @@ var $ZodType2 = /* @__PURE__ */ $constructor2("$ZodType", (inst, def) => {
     return hide(this, "~standard", standardProps(this));
   },
   set "~standard"(value) {
-    own(this, "~standard", value);
+    own2(this, "~standard", value);
   }
 });
 var toStandardResult = (r) => r.success ? { value: r.data } : { issues: r.error?.issues };

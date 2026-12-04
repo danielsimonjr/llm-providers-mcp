@@ -220,7 +220,7 @@ export function parseModelsFile(text: string, path: string): ModelsFile {
     if (typeof model !== "string" || model.trim() === "") fail(`${where}: model must be text that is not blank`);
     const hostName = r["host"];
     if (typeof hostName !== "string") fail(`${where}: host must be the name of a host`);
-    const host = hosts[hostName as string];
+    const host = own(hosts, hostName as string);
     if (!host) return fail(`${where}: host "${String(hostName)}" is not in hosts`);
     const role: Role = { model: (model as string).trim(), host: hostName as string };
     if (r["num_ctx"] !== undefined || host.provider === "ollama") {
@@ -244,12 +244,12 @@ export function parseModelsFile(text: string, path: string): ModelsFile {
  * context length is not a valid number. The error names the roles that the file holds.
  */
 export function resolveRole(file: ModelsFile, role: string, override: RoleOverride = {}): ResolvedRole {
-  const entry = file.roles[role];
+  const entry = own(file.roles, role);
   if (!entry) {
     const held = Object.keys(file.roles).sort().join(", ") || "none";
     throw new ModelsFileError(file.path, `role "${role}" is not in the file. The file holds: ${held}`);
   }
-  const host = file.hosts[entry.host];
+  const host = own(file.hosts, entry.host);
   if (!host) throw new ModelsFileError(file.path, `role "${role}": host "${entry.host}" is not in hosts`);
 
   const out: ResolvedRole = { role, model: entry.model, host: { name: entry.host, ...host } };
@@ -271,6 +271,14 @@ export function resolveRole(file: ModelsFile, role: string, override: RoleOverri
 /** True for a whole number from 1 to {@link MAX_NUM_CTX}. Text and booleans are refused. */
 function isNumCtx(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= MAX_NUM_CTX;
+}
+
+/**
+ * The entry of `map` with the key `key`, or `undefined`. A plain object also answers for
+ * inherited names such as `constructor` and `toString`. This lookup reads own keys only.
+ */
+function own<T>(map: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(map, key) ? map[key] : undefined;
 }
 
 /** True for text that parses as a URL with the scheme `http` or `https`. */

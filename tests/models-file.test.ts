@@ -79,6 +79,37 @@ test("a role names a host that the file holds", () => {
   assert.match(reasonOf(GOOD.replace("host: cloud", "host: mars")), /host "mars"/);
 });
 
+test("a host name that is a property of every object is not a host", () => {
+  for (const name of ["constructor", "valueof", "hasownproperty"]) {
+    assert.match(reasonOf(GOOD.replace("host: cloud", `host: ${name}`)), new RegExp(`host "${name}" is not in hosts`), name);
+  }
+  assert.match(reasonOf(GOOD.replace("host: cloud", "host: toString")), /host "toString" is not in hosts/);
+});
+
+test("a host or a role with the name constructor is an ordinary entry", () => {
+  const text = GOOD.replace("  cloud: {", "  constructor: {").replace("host: cloud", "host: constructor").replace("  review:", "  constructor:");
+  const f = parseModelsFile(text, "X:/models.yaml");
+  assert.deepEqual(resolveRole(f, "constructor"), {
+    role: "constructor",
+    model: "claude-opus-5-5",
+    host: { name: "constructor", provider: "anthropic" },
+  });
+});
+
+test("resolveRole does not find a role that is a property of every object", () => {
+  const f = parseModelsFile(GOOD, "X:/models.yaml");
+  for (const name of ["toString", "constructor", "__proto__", "hasOwnProperty"]) {
+    assert.throws(
+      () => resolveRole(f, name),
+      (err: unknown) =>
+        err instanceof ModelsFileError &&
+        err.reason.includes(`role "${name}" is not in the file`) &&
+        /chat, review, vision/.test(err.reason),
+      name,
+    );
+  }
+});
+
 test("a role of an Ollama host needs a context length", () => {
   assert.match(reasonOf(GOOD.replace("num_ctx: 8192, ", "")), /role "vision".*num_ctx/);
 });
