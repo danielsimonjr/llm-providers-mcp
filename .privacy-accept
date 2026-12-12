@@ -1,0 +1,2 @@
+secret-private-key plugins/llm-openai/bundle/index.mjs bundled jose code checks that a PKCS8 string starts with the PEM header; no key material
+secret-assignment plugins/llm-openai/bundle/index.mjs bundled @openai/agents copies config.tracing.apiKey into a field named tracingApiKey; no literal value

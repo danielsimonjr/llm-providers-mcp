@@ -20,7 +20,7 @@
     "@google/genai": "^1.0.0",
     "@modelcontextprotocol/core": "^2.0.0",
     "@modelcontextprotocol/server": "^2.0.0",
-    "@openai/agents": "^0.1.0",
+    "@openai/agents": "^0.23.2",
     "yaml": "2.9.1"
   },
   "devDependencies": {
