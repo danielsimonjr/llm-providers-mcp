@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `@openai/agents` ^0.23.2 (was ^0.1.0) clears the high zod advisory (GHSA for zod <4.6.6): 0.1.x pinned zod 3.25.76, and no zod 3 release is patched. The code uses only `Agent` and `run`, unchanged in 0.23. An in-range refresh clears the MCP SDK and @hono/node-server advisories. The rebuilt llm-openai bundle is 6.1 MB (was 2.4 MB) and answers `initialize` in about 320 ms (was 450 ms).
+
+
 ### Changed
 
 - The companion-skills plan in `docs/superpowers/plans` names repositories by the placeholder `<workspace>`. The plan held the home-folder paths of one machine.
