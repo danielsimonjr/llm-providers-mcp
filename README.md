@@ -112,7 +112,7 @@ config file.
 
 ## Slash commands
 
-The repo ships two slash commands in `.claude/commands/` for quick one-shot
+The repo ships four slash commands in `.claude/commands/` for quick one-shot
 asks. After registering the MCP servers, either commit them per-project or
 copy into `~/.claude/commands/` for global availability:
 
@@ -156,9 +156,11 @@ The one-sentence version: if the new provider is OpenAI-compatible, extend
 
 ## Background
 
-The full build runbook is `LLM-Providers-MCP-Build-Runbook.md` — a phased
-walkthrough of every design decision and the security reasoning behind key
-handling. Architecture notes are in `docs/architecture.md`.
+Architecture notes are in [`docs/architecture.md`](docs/architecture.md), and
+[`docs/README.md`](docs/README.md) indexes every document. The original phased
+Python build runbook is kept as history in
+[`docs/archive/LLM-Providers-MCP-Build-Runbook.md`](docs/archive/LLM-Providers-MCP-Build-Runbook.md);
+the TypeScript rewrite (v2.0.0) replaced the implementation it describes.
 
 ## Security
 

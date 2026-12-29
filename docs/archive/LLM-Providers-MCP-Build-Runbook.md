@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 5e86621 removed the Python implementation, ee76548 shipped the TypeScript v2.0.0 rewrite).
+
 # Multi-Provider MCP Servers — Claude Code Build Runbook
 
 **What this is.** A runbook for Claude Code to build a set of local MCP

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 5263d47 and 56bb10d shipped both skills and the 2.1.0 release; memory-mcp released 12.6.0).
+
 # Companion Skills for memory-mcp + llm-providers-mcp — Design
 
 ## Goal

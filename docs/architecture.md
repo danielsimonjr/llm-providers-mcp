@@ -43,6 +43,9 @@ below `shared/` is provider-agnostic.
 | `src/shared/secrets.ts` | `requireEnv`, `envOr`, `redact`. Every key load goes through here. |
 | `src/shared/errors.ts` | `ProviderError` + `classify()` heuristic → `{ok: false, error: {...}}`. |
 | `src/shared/formatting.ts` | `ok()` factory. Shape: `{ok: true, provider, model, usage, data}`. |
+| `src/shared/validate.ts` | `validateArgs()` — enforces a tool's own `inputSchema` before its handler runs. |
+| `src/shared/models-file.ts` | `modelFor()` resolves the model of each role: env variable, then `models.yaml` (`LLM_PROVIDERS_MODELS_FILE` override), then an error. Holds no model name. |
+| `src/shared/logging.ts` | `appendStartupHeartbeat()` — best-effort record that the host spawned the process. Never blocks startup. |
 | `src/shared/version.ts` | Single injected version from `package.json` at bundle time. |
 | `plugins/*/bundle/index.mjs` | Reproducible esbuild bundles for Claude Code plugins (`bun run bundle`). |
 
@@ -91,7 +94,8 @@ the SDK usage. This boundary:
 
 | Failure | Where it's caught | How it surfaces |
 |---|---|---|
-| Malformed `tools/call` arguments (missing, misnamed, or wrong-typed) | `validateArgs()` in `shared/mcp-server.ts`, BEFORE the handler runs | `{ok: false, error: {kind: "invalid_request", ...}}` naming the argument and listing the accepted ones — no network call is made |
+| Malformed `tools/call` arguments (missing, misnamed, or wrong-typed) | `validateArgs()` in `src/shared/validate.ts`, called from `src/shared/mcp-server.ts` BEFORE the handler runs | `{ok: false, error: {kind: "invalid_request", ...}}` naming the argument and listing the accepted ones — no network call is made |
+| Missing or unreadable models file, unknown key, or missing role | `modelFor()` in `src/shared/models-file.ts`, called inside the handler at the start of each request | `ModelsFileError` → caught by the handler's `try/catch` → `{ok: false, error: {...}}` naming the role and the path of the file |
 | Missing API key | `requireEnv()` at startup (in `index.ts`) | `MissingCredentialError` → process exits immediately with a clear message |
 | SDK raises rate-limit error mid-call | `try/catch` in the tool handler | `{ok: false, error: {kind: "rate_limit", ...}}` |
 | Network timeout | Same | `{ok: false, error: {kind: "timeout", ...}}` |
@@ -107,7 +111,8 @@ specifically to make those rules easy to audit:
 - Only `src/shared/secrets.ts` reads environment credentials.
 - Only `shared/errors.classify` builds the error string that reaches the user
   **from a provider exception**. There is exactly one other construction site:
-  `validateArgs()` refuses a malformed call before the handler runs. It is safe
+  `validateArgs()` in `src/shared/validate.ts` refuses a malformed call before
+  the handler runs. It is safe
   by construction because it composes its message from the tool name, the
   declared argument names and `typeof` **only — never from an argument's
   value**. Argument values may carry arbitrary caller context, so echoing one
