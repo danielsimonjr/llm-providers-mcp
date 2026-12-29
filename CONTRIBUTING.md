@@ -23,9 +23,11 @@ bun run typecheck
 bun run build
 ```
 
-CI runs `bun run typecheck`, `bun run build`, and `bun test` on Linux and
-Windows with Bun 1.4.x. Smoke/`index-errors` spawn `node dist/<provider>/index.js`
-so the production launcher stays covered.
+CI runs `bun run typecheck`, `bun run build`, `bun run check:bundle-content`,
+and `bun test` on Linux and Windows with Bun pinned to 1.4.2.
+Smoke/`index-errors` spawn `node dist/<provider>/index.js` so the production
+launcher stays covered. `check:bundle-content` fails when a committed plugin
+bundle is not the byte-exact output of a fresh build.
 
 ## Style
 

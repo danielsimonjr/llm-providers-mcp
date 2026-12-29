@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 5263d47 and 56bb10d shipped Tasks 2 and 4; memory-mcp released 12.6.0 for Tasks 1 and 3).
+
 # Companion Skills (commands → skills) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
